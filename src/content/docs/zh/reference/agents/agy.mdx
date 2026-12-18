@@ -1,0 +1,92 @@
+---
+title: Antigravity CLI
+description: 把 Google Antigravity CLI（agy）连接到 Chorus，并可选择让它接受远程工作。
+docsLocale: zh
+route: /zh/reference/agents/agy/
+---
+
+Google Antigravity CLI（`agy`）有 Chorus 官方集成，提供工作流技能、只读的评审子智能体和会话钩子。agy 也是受支持的 Chorus 后台服务后端。该集成在 agy 1.5.25 上测试通过；agy 更新频繁，其他版本未经验证。
+
+开始之前，请按照[为智能体创建访问权限](/zh/guides/administrator-setup/)创建智能体密钥。
+
+## 安装 agy
+
+```bash
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+agy --version
+```
+
+安装脚本会把 `agy` 放到 `~/.local/bin`，请确认该目录在 `PATH` 中。如果要使用其他位置的可执行文件，请设置 `CHORUS_AGY_PATH=/path/to/agy`；安装命令和后台服务都会读取它。
+
+## 开始之前
+
+agy 需要先能独立调用模型；Chorus 不会配置或修改 agy 的模型设置。可以用 `agy -p "Reply with exactly: pong"` 检查，模型配置请参阅 [Antigravity CLI 文档](https://antigravity.google/docs)。
+
+## 安装集成
+
+用 `chorus` 命令行工具安装 Chorus 集成：
+
+```bash
+npm install --global @chorus-aidlc/chorus
+chorus agents add --agents agy
+```
+
+在提示时输入 Chorus 地址和智能体密钥；非交互运行时可传入 `--url`、`--api-key` 和 `--yes`。安装可以安全地重复运行。它会检查 `agy` 是否已安装，通过 `agy plugin install` 安装 Chorus 插件（技能、评审子智能体、规则和钩子），并用 `agy mcp add` 把 Chorus 注册为全局 MCP 服务器。agy 无法从环境变量读取密钥，因此密钥保存在 `~/.gemini/config/mcp_config.json` 中，安装命令会把该文件限制为仅你的用户可访问。文件中的其他 MCP 服务器会保留。
+
+## 启用远程启动
+
+如果只在交互式 agy 会话中使用 Chorus，可以跳过这一节。否则，请按照[连接智能体运行环境](/zh/guides/operator-onboarding/)选择 `agy` 作为运行后端：
+
+```bash
+chorus daemon --agent agy
+```
+
+每次唤醒运行一轮无界面的 agy 对话，之后针对同一个想法的唤醒会继续同一段对话。后台服务支持两种权限模式：
+
+- **完全自主**（默认）：被唤醒的 agy 可以运行任何工具。
+- **受限模式**（`--chorus-only`）：只允许 Chorus 工具、读取文件，以及子智能体回复它的父对话，其他操作一律拒绝。
+
+可以把 `--model`、`--effort` 等模型选项作为单个智能体的后台服务参数传入。先在前台确认连接无误，再按照[管理后台服务](/zh/guides/daemon-operations/)让它保持在线。
+
+## 验证连接
+
+在代码仓库中打开 `agy`，让它执行 `check in to chorus`，确认响应显示预期的智能体身份和权限。
+
+使用后台服务模式时，在 Chorus 中打开**设置 → 智能体**，确认预期的主机和工作目录处于在线状态。该连接显示为 **Antigravity CLI**。
+
+## 在 Chorus 中继续终端对话
+
+`chorus agents run agy` 会把这次运行登记为 Chorus 对话，在 agy 退出时上传对话记录，之后由后台服务继续这段对话。这需要安装步骤中的 Chorus 插件：只有本次启动开始的对话会被同步，其他终端里同时运行的 agy 会话不会被同步。如果在一次启动中用 `/new` 开始了多段对话，它们都会被上传，Chorus 继续最后一段。没有插件时不会上传任何内容，也无法从 Chorus 继续这段对话；重新运行 `chorus agents add --agents agy` 即可修复。
+
+## 从终端恢复会话
+
+要在自己的终端里接管对话，先在对话界面复制它的会话 ID（对话记录顶部的**复制 session ID**），然后在该对话的工作目录下运行：
+
+```bash
+agy --conversation <sessionId>
+```
+
+复制的 ID 就是 Chorus 恢复时使用的 agy 对话 ID。完整流程见[中断与恢复会话](/zh/guides/session-recovery/#从终端接管会话)。
+
+## 能力与限制
+
+- 该集成提供 Chorus MCP 工具、工作流技能、只读的评审子智能体和会话钩子。
+- 后台服务模式支持远程启动、追加指令、中断和恢复。
+- **每个操作系统用户只有一个 Chorus 身份**：Chorus MCP 服务器是全局注册的，因此你的用户下所有 agy 会话（无论交互式还是由后台服务唤醒）都使用同一个密钥。为第二个智能体运行 `chorus agents add --agents agy` 会把它改为指向最新的智能体；每个操作系统用户只注册一个 agy 智能体。
+- **没有会话结束事件**：agy 不会报告会话何时结束，因此工作停止时没有关闭的会话会在一段时间不活动后自动过期。
+- **提醒会晚一次模型调用**：评审提醒在 agy 下一次调用模型时送达，而不是随工具结果一起送达。
+- **安装时密钥会短暂可见**：`agy mcp add` 运行期间，密钥会出现在它的命令行中，本机其他用户可以在进程列表里看到。请在单用户机器上运行安装，或者在介意时轮换密钥。
+- 远程工作继承本地用户的访问权限。只注册你信任的工作目录。
+
+## 升级与卸载
+
+`chorus upgrade --plugins` 会刷新已安装的 agy 插件，重新运行 `chorus agents add --agents agy` 也可以。用 `chorus agents remove` 移除智能体时，插件和全局 MCP 服务器会保留。要彻底断开 agy，请运行 `agy plugin uninstall chorus` 和 `agy mcp remove chorus`。
+
+## 常见问题
+
+- **找不到 agy**：安装 agy，确认 `~/.local/bin` 在 `PATH` 中，或者设置 `CHORUS_AGY_PATH`。
+- **Chorus 插件被禁用**：安装命令会重新启用它。如果失败，请运行 `agy plugin enable chorus`，并用 `agy plugin list --json` 检查。
+- **安装提示正在替换另一个智能体的 MCP 密钥**：agy 每个操作系统用户只支持一个 Chorus 身份，现在全局 MCP 服务器归最新的智能体所有。
+- **`chorus agents run agy` 没有上传任何内容**：插件缺失或被禁用。请重新运行 `chorus agents add --agents agy`。
+- **后台服务唤醒时工具被拒绝**：该智能体运行在受限模式。如果它需要写代码，请切换为完全自主。
+- **后台服务离线**：运行 `chorus daemon status`，然后参阅[排查智能体连接故障](/zh/guides/troubleshooting/)。

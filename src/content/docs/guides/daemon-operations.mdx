@@ -8,7 +8,7 @@ sidebar:
 ---
 
 Use this guide after you have verified a foreground daemon connection. The commands apply
-to the supported always-on backends: Claude Code, Codex, TRAE CLI, Kiro, and Pi.
+to the supported always-on backends: Claude Code, Codex, TRAE CLI, Kiro, Antigravity CLI (`agy`), and Pi.
 
 [Hermes](/reference/agents/hermes/) stays online through its own gateway, not the Chorus daemon. It supports comment-based command approvals and interrupt/resume; research and idea-creation operation turns are not supported by its gateway.
 
@@ -27,6 +27,8 @@ Check these backend-specific requirements before the daemon first starts work:
   questions must use Chorus comments or elaboration.
 - [Pi RPC](/reference/agents/pi/#daemon-behavior-in-0200): requires Pi 0.85.0 or newer
   (verified with 0.85.1); `--plugins` refreshes the Chorus packages but not Pi itself.
+- [Antigravity CLI](/reference/agents/agy/): tested with agy 1.5.25; configure a working model
+  in agy first, because Chorus never writes agy's model configuration.
 
 ## Choose what the daemon can access
 
@@ -94,7 +96,7 @@ shell does not change an already-running service.
 | `agentName` | string | Authenticated agent name (informational). |
 | `cwds` | string[] | Working directories this daemon serves. Each path is one independent online connection. |
 | `browseRoots` | string[] | Roots exposed to remote working-directory discovery. A browse root does not create a connection. |
-| `agent` | string | Local backend to wake: `"claude-code"`, `"codex"`, `"trae"`, `"kiro"`, `"pi"`, or `"dsh"`. |
+| `agent` | string | Local backend to wake: `"claude-code"`, `"codex"`, `"trae"`, `"kiro"`, `"agy"`, `"pi"`, or `"dsh"`. |
 | `sigintTimeoutMs` | number | How long (ms) to wait after an interrupt before forcing the process to stop; Claude Code, Codex, and Pi send a protocol interrupt first. Default `10000`. |
 | `agents` | object[] | *Optional.* Serve several independent agents from one daemon; each entry can override shared runtime defaults, but `args` and `env` are never inherited. See [Run several agents in one daemon](#run-several-agents-in-one-daemon). |
 
@@ -192,7 +194,7 @@ agent — existing single-agent installs run unchanged.
 | --- | --- |
 | `apiKey` *(required)* | The agent's `cho_` key — determines its identity. |
 | `url` | Chorus server (may differ per agent — a different server or workspace). |
-| `agentType` | `claude-code`, `codex`, `trae`, `kiro`, or `pi` (backends may be mixed). |
+| `agentType` | `claude-code`, `codex`, `trae`, `kiro`, `agy`, or `pi` (backends may be mixed). |
 | `cwds` | Working directories this agent serves (one connection each). |
 | `permissionMode` | `yolo` or `chorus`. |
 | `maxConcurrency` | This agent's own wake-concurrency cap (default `4`). |
@@ -312,6 +314,10 @@ depends on the backend:
 - **Pi** — automatic, via the environment. The daemon exports each agent's `CHORUS_URL` /
   `CHORUS_API_KEY` / `CHORUS_AGENT_PROFILE` into the woken Pi session, which the `chorus-pi`
   extension reads, so each Pi agent authenticates with its own key.
+- **Antigravity CLI (`agy`)** — one global identity per OS user. agy cannot read its MCP key
+  from the environment, so `chorus agents add --agents agy` registers one key globally, and
+  every woken agy process uses it for Chorus tool calls. Run at most one agy daemon agent per
+  OS user. See [Antigravity CLI](/reference/agents/agy/).
 
 ## Install the Linux service
 

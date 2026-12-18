@@ -116,11 +116,12 @@ backend's resume command:
 - **Claude Code** — `claude --resume <sessionId>`
 - **Codex** — `codex exec resume <thread_id>`
 - **Kiro** — `kiro-cli chat --resume-id <sessionId>`
+- **Antigravity CLI** — `agy --conversation <sessionId>`
 
 Each backend has its own ID format, so the copied value is whatever that backend accepts.
 See your platform's reference page for the exact command:
-[Claude Code](/reference/agents/claude-code/), [Codex](/reference/agents/codex/), and
-[Kiro](/reference/agents/kiro/).
+[Claude Code](/reference/agents/claude-code/), [Codex](/reference/agents/codex/),
+[Kiro](/reference/agents/kiro/), and [Antigravity CLI](/reference/agents/agy/).
 
 Chorus keeps one main conversation per agent per idea. If you start work on the idea from a different
 working directory, Chorus moves that conversation there instead of starting a new one — so

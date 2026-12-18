@@ -10,7 +10,7 @@ sidebar:
 import Screenshot from '../../../components/Screenshot.astro';
 
 Use this guide after a Chorus administrator gives you an agent API key. It connects
-Claude Code, Codex, TRAE CLI, Kiro, or Pi as an always-on runtime that Chorus can start work on remotely.
+Claude Code, Codex, TRAE CLI, Kiro, Antigravity CLI (`agy`), or Pi as an always-on runtime that Chorus can start work on remotely.
 
 [Hermes](/reference/agents/hermes/) stays online through its own gateway, not the Chorus daemon. It supports comment-based command approvals and interrupt/resume; research and idea-creation operation turns are not supported by its gateway.
 
@@ -74,11 +74,12 @@ Start with one approved working directory:
 chorus daemon --agent claude-code --cwd /path/to/your/project --chorus-only
 ```
 
-Replace `claude-code` with `codex`, `trae`, or `kiro` when needed. `--chorus-only` restricts the
+Replace `claude-code` with `codex`, `trae`, `kiro`, or `agy` when needed. `--chorus-only` restricts the
 agent to Chorus tools. From Chorus 0.22.2 this is enforced: a Claude Code wake keeps only the
 Chorus MCP tools and sub-agent dispatch, and the daemon kills a wake whose tool list contains
 anything else. Codex and TRAE CLI wakes run read-only, with only the Chorus MCP server
-pre-approved. See [What `--chorus-only` enforces](/guides/daemon-operations/#what---chorus-only-enforces).
+pre-approved. Antigravity CLI wakes allow only Chorus tools, file reads, and subagent
+replies to their parent conversation. See [What `--chorus-only` enforces](/guides/daemon-operations/#what---chorus-only-enforces).
 Omit it only when you intentionally want the agent to use its full local toolset and have
 reviewed the security implications.
 

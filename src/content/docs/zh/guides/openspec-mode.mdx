@@ -19,11 +19,11 @@ route: /zh/guides/openspec-mode/
 | `lite` | `.chorus/specs/<slug>/` 下的 [Chorus 原生轻量规格](/zh/guides/spec-lite-mode/) | 仓库用不了 OpenSpec 时的默认模式 |
 | `off` | 自由格式草稿，完全不写本地规格文件 | 只在你显式要求时 |
 
-六种支持规格模式的插件采用相同的解析规则，但解析时机和查看方式不同：
+七种支持规格模式的插件采用相同的解析规则，但解析时机和查看方式不同：
 
 | 运行时 | 何时解析、在哪里查看 |
 | --- | --- |
-| Claude Code、Codex、Kiro、Pi | 会话启动时（Kiro 为智能体启动时）解析，注入的 `## Spec Mode` 上下文会写明结果。 |
+| Claude Code、Codex、Kiro、Antigravity CLI、Pi | 会话启动时（Kiro 为智能体启动时）解析，注入的 `## Spec Mode` 上下文会写明结果。 |
 | dsh | 插件加载时解析，在首个智能体步骤注入 `## Spec Mode` 上下文。 |
 | OpenClaw | 阶段技能执行到规格模式步骤时运行随插件提供的解析器，不会在会话启动时注入规格模式上下文。用 `/chorus spec` 或 `/chorus status` 查看模式。 |
 

@@ -45,10 +45,11 @@ chorus update --plugins    # upgrade 的别名
 
 ### `--plugins` 的刷新范围
 
-它读取 `~/.chorus/daemon.json`，处理明确标注为 Claude Code、Codex、TRAE CLI、Kiro 或 Pi 的记录，包括未启用后台服务唤醒的记录。每条记录的 `env`、`PATH` 和自定义配置目录决定更新目标；共享目录只更新一次，不同目录分别处理。该命令目前只读取默认文件，不使用 `CHORUS_DAEMON_CONFIG_PATH`。
+它读取 `~/.chorus/daemon.json`，处理明确标注为 Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI 或 Pi 的记录，包括未启用后台服务唤醒的记录。每条记录的 `env`、`PATH` 和自定义配置目录决定更新目标；共享目录只更新一次，不同目录分别处理。该命令目前只读取默认文件，不使用 `CHORUS_DAEMON_CONFIG_PATH`。
 
 - **Claude Code、Codex 与 TRAE CLI**：通过宿主的插件机制刷新 Chorus 插件。
 - **Kiro**：从记录所配置的 Chorus 实例刷新模板。需先升级该服务端，才能获取新版模板。同一目标目录对应多个冲突的实例地址时，会报告未完成。
+- **Antigravity CLI**：通过 agy 自带的插件命令，从记录所配置的 Chorus 实例重新安装 Chorus 插件。
 - **Pi**：稳定版 `>=0.99.0 <2.0.0` 使用原生 MCP，仅更新符合条件的 `@chorus-aidlc/chorus-pi` 安装；`0.84.4–0.98.x` 保留已验证的 `pi-mcp-adapter@5.0.0` 固定版本。其他适配器约束及 Chorus 固定版本、范围或标签会保留，可能导致配置或最新版本刷新未完成。不更新所有扩展或 Pi 本身，也不自动卸载旧适配器。详见 [Pi 配置与迁移](/zh/reference/agents/pi/)。
 
 若宿主 CLI 已安装但缺少 Chorus 插件，命令会补装插件。它保留注册信息与凭据，不会安装或升级宿主 CLI。修改配置文件前，它会把原文件备份为 `<file>.chorus-upgrade.bak`（下次升级时覆盖）。`offline` 或未知类型记录（包括默认的 OpenCode、OpenClaw 和 dsh 记录），以及在各自 `PATH` 中找不到宿主的记录，会跳过并标为 **INCOMPLETE**。这些宿主请使用[对应平台的配置或升级流程](/zh/reference/agents/)。
@@ -73,14 +74,14 @@ chorus agents add --agents claude,codex \
   --url https://chorus.example.com --api-key cho_xxx
 ```
 
-可重新运行配置以添加智能体或刷新凭据。支持 Claude Code、Codex、TRAE CLI（trae）、Kiro、Pi、OpenCode、OpenClaw、Hermes 和 DeepSeek Harness（dsh）。Pi 稳定版 `>=0.99.0 <2.0.0` 使用原生 MCP，`0.84.4–0.98.x` 使用 `pi-mcp-adapter@5.0.0`，并安装 `chorus-pi`。Pi 未安装、不受支持或版本不确定时会给出指引，不会一律报告 MCP 配置完成。详见 [Pi](/zh/reference/agents/pi/)。
+可重新运行配置以添加智能体或刷新凭据。支持 Claude Code、Codex、TRAE CLI（trae）、Kiro、Antigravity CLI（agy）、Pi、OpenCode、OpenClaw、Hermes 和 DeepSeek Harness（dsh）。Pi 稳定版 `>=0.99.0 <2.0.0` 使用原生 MCP，`0.84.4–0.98.x` 使用 `pi-mcp-adapter@5.0.0`，并安装 `chorus-pi`。Pi 未安装、不受支持或版本不确定时会给出指引，不会一律报告 MCP 配置完成。详见 [Pi](/zh/reference/agents/pi/)。
 
 常用参数（`chorus agents add --help` 会列出全部）：
 
 - `--agents <a,b>` / `--all`：要配置哪些智能体。
 - `--url` / `--api-key`：以非交互方式提供凭据（环境变量：`CHORUS_URL` / `CHORUS_API_KEY`）。
 - `--dsh-profile <name>`：把 bundle 安装进哪个 DeepSeek Harness profile。
-- `--daemon-wake <a,b>` / `--daemon-wake-all`：把指定的（或全部可唤醒的）智能体选入后台服务唤醒范围。可唤醒的智能体（Claude Code、Codex、TRAE CLI、Kiro、Pi）默认以「停靠」状态添加：`chorus mcp` 可以访问它们，但在你通过此参数（或 TTY 下逐个智能体的提示）选入之前，后台服务不会唤醒它们。从 Chorus 0.22.2 起，这同样适用于已经配置好的智能体；参见[为已配置的智能体重新运行设置](#为已配置的智能体重新运行设置)。
+- `--daemon-wake <a,b>` / `--daemon-wake-all`：把指定的（或全部可唤醒的）智能体选入后台服务唤醒范围。可唤醒的智能体（Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI、Pi）默认以「停靠」状态添加：`chorus mcp` 可以访问它们，但在你通过此参数（或 TTY 下逐个智能体的提示）选入之前，后台服务不会唤醒它们。从 Chorus 0.22.2 起，这同样适用于已经配置好的智能体；参见[为已配置的智能体重新运行设置](#为已配置的智能体重新运行设置)。
 - `--daemon-autostart`：同时安装并启用后台服务的开机自启（Linux systemd / macOS launchd）。
 - `--no-linger`：跳过 Linux systemd 用户驻留的配置或修复，不关闭已有设置。详见[后台服务运维](/zh/guides/daemon-operations/)。
 - `-y, --yes`：跳过确认（非 TTY 环境下自动生效，此时必须传入 `--agents` 或 `--all`）。
@@ -134,7 +135,7 @@ chorus agents run --name work --type codex -- resume # 覆盖后端，再把 `re
 - **注入了什么**（只注入被启动的进程，绝不进入你的 shell，也绝不打印）：`CHORUS_URL`、
   `CHORUS_API_KEY` 和 `CHORUS_AGENT_PROFILE`。
 - **启动哪个二进制**：默认取该智能体存储的后端，`--type` 可覆盖。类型分别映射到 `claude`、`codex`、
-  `kiro-cli`、`pi`、`traecli`、`opencode`、`openclaw` 和 `dsh`。以 OpenCode / OpenClaw /
+  `kiro-cli`、`agy`、`pi`、`traecli`、`opencode`、`openclaw` 和 `dsh`。以 OpenCode / OpenClaw /
   DeepSeek Harness 添加的智能体会被存储为 `offline`（后台服务不会自动唤醒它们），启动它们时需显式传 `--type`。
 - **透传**：`--` 之后的一切都会原样交给智能体，因此智能体自身的全部参数都可使用。智能体继承你的终端，
   `chorus agents run` 以它的退出码退出。
@@ -143,7 +144,7 @@ chorus agents run --name work --type codex -- resume # 覆盖后端，再把 `re
 
 每次 `chorus agents run` 都会在 Chorus 里登记为该智能体的一段对话。你可以先在终端开始工作，之后在 Chorus 界面里接着聊。
 
-- **实时可见**：你工作时，这段对话会出现在该智能体的对话列表里，用户和助手的消息会实时同步（不包含工具调用和思考过程）。Kiro 会在你退出时一次性上传。
+- **实时可见**：你工作时，这段对话会出现在该智能体的对话列表里，用户和助手的消息会实时同步（不包含工具调用和思考过程）。Kiro 和 Antigravity CLI 会在你退出时一次性上传；Antigravity CLI 需要安装它的 Chorus 插件才能同步（参见 [Antigravity CLI](/zh/reference/agents/agy/)）。
 - **终端运行期间从 Chorus 发消息**：对话会显示 **在终端中运行**，你发送的内容会先排队，不会被输入到你的终端会话里。
 - **退出后由 Chorus 接着处理**：你退出智能体后，运行在 **同一台机器、同一目录** 下的 Chorus 后台服务会续接同一段对话，并回复排队的消息。如果终端是被强制结束而不是正常退出，大约一分钟内也会接手。
 - **该目录下没有运行后台服务**：只会打印一行警告，智能体照常启动。在该目录启动 `chorus daemon` 后，这段对话即可续接；在此之前，Chorus 中的发送按钮会被禁用并给出原因。
@@ -173,6 +174,7 @@ chorus agents run --name work --no-sync            # 普通启动，不在 Choru
 | `codex` | `--model` / `-m` / 配置键 `model`；配置键 `model_reasoning_effort` |
 | `trae` | 与 `codex` 相同 |
 | `kiro` | `--model`、`--effort` |
+| `agy` | `--model`、`--effort` |
 | `pi` | `--model`、`--thinking`、`--provider` |
 | `opencode` | `--model` / `-m` |
 | `openclaw` | `agent` 的 `--model`、`--thinking`（`-m` 是消息，不是模型） |
@@ -242,7 +244,7 @@ chorus mcp list                                   # list the tools this agent ma
 | DeepSeek Harness | `$DSH_HOME/.env`。 |
 | Hermes | `$HERMES_HOME/.env`（默认 `~/.hermes/.env`，权限 `0600`）；远端 MCP 配置保存密钥占位符。 |
 
-Kiro、OpenCode 和 OpenClaw 从各自已安装的配置读取凭据；对于后台服务唤醒的 Kiro，则从后台服务
+Kiro、Antigravity CLI、OpenCode 和 OpenClaw 从各自已安装的配置读取凭据；对于后台服务唤醒的 Kiro，则从后台服务
 每次唤醒时导出的环境变量读取。
 
 ## 面向智能体

@@ -14,6 +14,7 @@ route: /ja/reference/agents/
 | [Codex](./codex/) | Chorus チーム | 完全な Chorus ワークフローを求める Codex ユーザー | 対応（Chorus デーモン経由） | Chorus デーモン |
 | [TRAE CLI](./trae/) | Chorus チーム | 完全な Chorus ワークフローを求める TRAE CLI ユーザー | 対応（Chorus デーモン経由） | Chorus デーモン |
 | [Kiro](./kiro/) | Chorus チーム | 完全な Chorus ワークフローを求める Kiro CLI ユーザー | 対応（Chorus デーモン経由） | Chorus デーモン |
+| [Antigravity CLI](./agy/) | Chorus チーム | 完全な Chorus ワークフローを求める Antigravity CLI（`agy`）ユーザー | 対応（Chorus デーモン経由） | Chorus デーモン |
 | [OpenClaw](./openclaw/) | Chorus チーム | すでにゲートウェイを運用している OpenClaw ユーザー | 対応（OpenClaw 経由） | OpenClaw ゲートウェイ |
 | [Hermes Agent](./hermes/) | Chorus チーム | ゲートウェイでリポジトリを扱う Hermes ユーザー | 対応（Hermes 経由） | Hermes ゲートウェイ |
 | [DeepSeek Harness](./dsh/) | Chorus チーム | 完全な Chorus ワークフローを求める DeepSeek Harness ユーザー | 対応（Chorus デーモン経由） | Chorus デーモン |
@@ -21,12 +22,12 @@ route: /ja/reference/agents/
 | [Pi](./pi/) | Chorus チーム | 完全な Chorus ワークフローを求める Pi ユーザー | 対応（Chorus デーモン経由） | Chorus デーモン |
 | [汎用 MCP クライアント](./generic-mcp/) | MCP 互換のみ | 別の MCP クライアントから Chorus ツールを呼び出す | 非対応 | 非対応 |
 
-Claude Code、Codex、TRAE CLI、Kiro、Pi、DeepSeek Harness が、サポートされる Chorus デーモンのバックエンドです。
+Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI、Pi、DeepSeek Harness が、サポートされる Chorus デーモンのバックエンドです。
 OpenClaw は自前のゲートウェイとプラグインを通じてオンラインを維持します。OpenCode および汎用 MCP
 クライアントは対話的に接続し、Chorus デーモンのバックエンドとしては選択できません。
 
 API キーと権限については、まず[エージェントのアクセスを準備する](/ja/guides/administrator-setup/)を
-ご覧ください。Claude Code、Codex、TRAE CLI、Kiro、Pi、DeepSeek Harness をリモートで利用可能にするには、プラットフォームの
+ご覧ください。Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI、Pi、DeepSeek Harness をリモートで利用可能にするには、プラットフォームの
 セットアップを終えたあとで[Chorus デーモンを運用する](/ja/guides/daemon-operations/)に進みます。
 
 [Hermes](/ja/reference/agents/hermes/) は Chorus daemon ではなく自前のゲートウェイでオンラインを維持します。コメント承認と中断・再開に対応しますが、調査とアイデア作成の専用操作ターンは実行しません。
@@ -40,7 +41,7 @@ API キーと権限については、まず[エージェントのアクセスを
 プラグインは、AI コーディングランタイムを Chorus の協働者に変えます。Chorus MCP ツール、各段階の
 ワークフロースキル、レビュー用サブエージェント、そしてセッションのライフサイクル自動化を提供します。
 ランタイムごとに個別に公開され、名前はいずれも `chorus` です。以下では Claude Code と Codex を
-詳しく説明します。OpenClaw、Kiro、Pi は機能の範囲が狭いか形が異なるため、短い説明とリンクに
+詳しく説明します。OpenClaw、Kiro、Antigravity CLI、Pi は機能の範囲が狭いか形が異なるため、短い説明とリンクに
 とどめます。
 
 ### Claude Code
@@ -91,7 +92,7 @@ Chorus 0.22.2 以降、TRAE CLI は自身の `traecli plugin` コマンドで**�
 `$TRAE_HOME/traecli.toml` と `$TRAE_HOME/.env`（既定は `~/.trae`）に設定されます。traecli は、
 信頼したプラグインフックしか実行しません。[TRAE CLI](/ja/reference/agents/trae/)を参照してください。
 
-### その他の公式統合：OpenClaw、Kiro、Pi
+### その他の公式統合：OpenClaw、Kiro、Antigravity CLI、Pi
 
 これらのランタイムには公式の統合がありますが、その機能は Claude Code や Codex とは異なります。
 以下の説明は、同等性の主張ではなく参照先として扱ってください。
@@ -101,11 +102,15 @@ Chorus 0.22.2 以降、TRAE CLI は自身の `traecli plugin` コマンドで**�
   しません。[OpenClaw](/ja/reference/agents/openclaw/) を参照してください。
 - **Kiro**：ツール、ワークフロースキル、レビューエージェント、フックを備えた統合。ワークスペース
   単位でもユーザー全体でもインストールできます。[Kiro](/ja/reference/agents/kiro/) を参照してください。
+- **Antigravity CLI（`agy`）**：ワークフロースキル、読み取り専用のレビューサブエージェント、セッションフックを
+  備えたプラグイン。Chorus MCP サーバーはグローバルに登録されるため、agy は OS ユーザーごとに 1 つの
+  Chorus の身元のみをサポートします。起動可能なデーモンバックエンドです。
+  [Antigravity CLI](/ja/reference/agents/agy/) を参照してください。
 - **Pi**：公開 npm パッケージ `@chorus-aidlc/chorus-pi` がワークフロースキル、同梱サブエージェント、セッションフックを提供します。安定版 Pi `>=0.99.0 <2.0.0` はネイティブ MCP、`0.84.4–0.98.x` は検証済み旧アダプターを使います。起動可能なデーモンバックエンド（この範囲内の Pi 0.85.0 以降）ですが、権限サンドボックスはありません。[Pi](/ja/reference/agents/pi/)を参照してください。
 
 ## プラグインをアップグレードする
 
-アップグレードはその場で行え、API キーと Chorus URL は影響を受けません。設定済みの Claude Code、Codex、TRAE CLI、Kiro、Pi のプロファイルでは、`chorus upgrade --plugins` を使うと、エージェントの再登録や認証情報のローテーションをせずに CLI と Chorus プラグインを更新できます。[CLI の更新範囲と完了状態](/ja/reference/cli/#cli-とプラグインを更新する)を参照してください。以下のセットアップ手順は、エージェントの選択や認証情報の変更にも引き続き使えます。
+アップグレードはその場で行え、API キーと Chorus URL は影響を受けません。設定済みの Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI、Pi のプロファイルでは、`chorus upgrade --plugins` を使うと、エージェントの再登録や認証情報のローテーションをせずに CLI と Chorus プラグインを更新できます。[CLI の更新範囲と完了状態](/ja/reference/cli/#cli-とプラグインを更新する)を参照してください。以下のセットアップ手順は、エージェントの選択や認証情報の変更にも引き続き使えます。
 
 - **どのエージェントでも**：セットアップを再実行し、更新するエージェントを選びます。Chorus プラグインが
   すでにインストールされている場合、セットアップは `Update installed Chorus plugins to the latest available
@@ -131,7 +136,7 @@ Chorus 0.22.2 以降、TRAE CLI は自身の `traecli plugin` コマンドで**�
   を付けた場合はプラグインも更新されます）。これは API キーをローテーションする方法でもあります。最後に Codex 内で
   `/plugins` を実行します。
 
-OpenClaw、Kiro、Pi は、`chorus agents add` を再実行してプラグインの更新を承認するか、インストール時と同じ仕組みで
+OpenClaw、Kiro、Antigravity CLI、Pi は、`chorus agents add` を再実行してプラグインの更新を承認するか、インストール時と同じ仕組みで
 アップグレードします。手順は上記の各プラットフォームページに記載しています。
 
 ## プラグインをアンインストールする
@@ -144,7 +149,7 @@ OpenClaw、Kiro、Pi は、`chorus agents add` を再実行してプラグイン
   セクションを、`~/.codex/.env` から Chorus のキーも削除します。一度限りのバックアップが
   `config.toml.chorus-bak` に保存されます。
 
-OpenClaw、Kiro、Pi は、上記の各プラットフォームページで説明しているとおり、ランタイム自身の
+OpenClaw、Kiro、Antigravity CLI、Pi は、上記の各プラットフォームページで説明しているとおり、ランタイム自身の
 プラグインまたはパッケージマネージャーから統合を削除します。
 
 ## バージョンの整合
@@ -183,7 +188,7 @@ OpenClaw、Kiro、Pi は、上記の各プラットフォームページで説�
   - 初回インストール手順を繰り返さない。対応するプラットフォームページにリンクする。
   - Claude Code と Codex の機能を正確に述べる。両者とも 3 つのレビュアー（提案・課題・コード）を
     すべて備える。`userConfig` のトグル面を公開するのは Claude Code だけであり、Codex ではそれらの
-    挙動はスキルとフックが直接制御する。OpenClaw、Kiro、Pi を主要ランタイムと同等であるかのように
+    挙動はスキルとフックが直接制御する。OpenClaw、Kiro、Antigravity CLI、Pi を主要ランタイムと同等であるかのように
     示してはならない。
   - プラグインとスキルのバージョンは、Chorus アプリケーションバージョンを追随する単一の番号である。
     個別のスキルインストールを説明しない。

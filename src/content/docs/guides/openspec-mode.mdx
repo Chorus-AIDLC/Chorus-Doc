@@ -22,12 +22,12 @@ faithful mirror your reviewers read on the proposal page.
 | `lite` | [Chorus-native local specs](/guides/spec-lite-mode/) under `.chorus/specs/<slug>/` | Default when OpenSpec is not usable |
 | `off` | Free-form drafts, no local spec files at all | Only when you ask for it |
 
-All six spec-enabled plugins use the same resolution rules, but resolve and show the mode
+All seven spec-enabled plugins use the same resolution rules, but resolve and show the mode
 at different points:
 
 | Runtime | When it resolves and where to check |
 | --- | --- |
-| Claude Code, Codex, Kiro, Pi | At session start (Kiro: agent spawn); the injected `## Spec Mode` context states the result. |
+| Claude Code, Codex, Kiro, Antigravity CLI, Pi | At session start (Kiro: agent spawn); the injected `## Spec Mode` context states the result. |
 | dsh | At plugin load; the first agent step receives the `## Spec Mode` context. |
 | OpenClaw | When a stage skill reaches its spec-mode step, using the shipped resolver. It does not add spec-mode context at session start. Run `/chorus spec` or `/chorus status` to inspect the mode. |
 

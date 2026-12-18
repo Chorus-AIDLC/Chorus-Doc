@@ -1,0 +1,138 @@
+---
+title: Antigravity CLI
+description: Connect Google Antigravity CLI (agy) to Chorus and optionally make it available for remote work.
+docsLocale: en
+route: /reference/agents/agy/
+---
+
+Google Antigravity CLI (`agy`) has a first-party Chorus integration with workflow skills,
+read-only reviewer subagents, and session hooks. agy is also a supported Chorus daemon
+backend. The integration is tested with agy 1.5.25; agy changes often, and other versions
+are unverified.
+
+Before you begin, create an agent key by following
+[Prepare agent access](/guides/administrator-setup/).
+
+## Install agy
+
+```bash
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+agy --version
+```
+
+The installer puts `agy` in `~/.local/bin`, so make sure that directory is on your `PATH`.
+To use a binary somewhere else, set `CHORUS_AGY_PATH=/path/to/agy`; both setup and the
+daemon honor it.
+
+## Before you start
+
+agy must already be able to run a model on its own; Chorus does not set up or change agy's model configuration. Check with `agy -p "Reply with exactly: pong"`, and see the [Antigravity CLI documentation](https://antigravity.google/docs) for model setup.
+
+## Install the integration
+
+Install the Chorus integration with the `chorus` CLI:
+
+```bash
+npm install --global @chorus-aidlc/chorus
+chorus agents add --agents agy
+```
+
+Enter the Chorus URL and agent key when prompted, or pass `--url`, `--api-key`, and `--yes`
+for a non-interactive run. Setup is safe to re-run. It checks that `agy` is installed,
+installs the Chorus plugin through `agy plugin install` (skills, reviewer subagents, rules,
+and hooks), and registers Chorus as a global MCP server with `agy mcp add`. agy cannot read
+the key from an environment variable, so the key is stored in
+`~/.gemini/config/mcp_config.json`, which setup restricts to your user. Other MCP servers in
+that file are kept.
+
+## Enable remote start
+
+Skip this section if you only use Chorus from an interactive agy session. Otherwise, follow
+[Connect an agent runtime](/guides/operator-onboarding/) and select `agy` as the backend:
+
+```bash
+chorus daemon --agent agy
+```
+
+Each wake runs one headless agy turn, and later wakes for the same idea resume the same
+conversation. The daemon supports two permission postures:
+
+- **Full autonomy** (the default): the woken agy can run any tool.
+- **Restricted** (`--chorus-only`): only Chorus tools, file reads, and a subagent's replies to
+  its parent conversation are allowed; everything else is denied.
+
+You can pass model options such as `--model` or `--effort` as per-agent daemon arguments.
+Verify the connection in the foreground before using
+[Operate the Chorus daemon](/guides/daemon-operations/) to keep it online.
+
+## Verify the connection
+
+Open `agy` in a repository and ask it to `check in to chorus`. Confirm that the response
+shows the expected agent identity and permissions.
+
+For daemon mode, open **Settings → Agents** in Chorus and confirm that the expected host and
+working directory are online. The connection is shown as **Antigravity CLI**.
+
+## Continue a terminal conversation in Chorus
+
+`chorus agents run agy` registers the run as a Chorus conversation, uploads its transcript
+when agy exits, and lets the daemon continue the conversation afterwards. This needs the
+Chorus plugin from setup: only conversations started by this launch are synced, never
+another agy session running in a different terminal. If `/new` starts several conversations
+in one launch, all of them are uploaded, and Chorus continues the last one. Without the
+plugin, nothing is uploaded and the conversation cannot be continued from Chorus; re-run
+`chorus agents add --agents agy` to fix it.
+
+## Resume from the terminal
+
+To take over a conversation from your own terminal, copy its session ID from the chat UI
+(**Copy session ID** in the transcript header) and run, from the conversation's working
+directory:
+
+```bash
+agy --conversation <sessionId>
+```
+
+The copied ID is the agy conversation ID that Chorus resumes. See
+[Interrupt and resume a session](/guides/session-recovery/#take-over-from-a-terminal) for
+the full flow.
+
+## Capabilities and limits
+
+- The integration provides Chorus MCP tools, workflow skills, read-only reviewer subagents,
+  and session hooks.
+- Daemon mode supports remote start, follow-up instructions, interrupt, and resume.
+- **One Chorus identity per OS user.** The Chorus MCP server is registered globally, so every
+  agy session for your user, interactive or daemon-woken, uses the same key. Running
+  `chorus agents add --agents agy` for a second agent re-points it at the newest agent;
+  register only one agy agent per OS user.
+- **No session-end event.** agy does not report when a session ends, so a session that is not
+  closed when work stops ages out after a period of inactivity.
+- **Reminders are delayed by one model call.** Reviewer reminders arrive on agy's next model
+  call, not with the tool result.
+- **The key is briefly visible during setup.** While `agy mcp add` runs, the key appears on
+  its command line, where other local users can see it in the process list. Run setup on a
+  single-user machine, or rotate the key if that matters to you.
+- Remote work inherits the local user's access. Register only trusted working directories.
+
+## Upgrade and uninstall
+
+`chorus upgrade --plugins` refreshes an installed agy plugin; re-running
+`chorus agents add --agents agy` also works. Removing the agent with `chorus agents remove` leaves
+the plugin and the global MCP server in place. To disconnect agy completely, run
+`agy plugin uninstall chorus` and `agy mcp remove chorus`.
+
+## Common issues
+
+- **agy is not found:** install agy, make sure `~/.local/bin` is on your `PATH`, or set
+  `CHORUS_AGY_PATH`.
+- **The Chorus plugin is disabled:** setup re-enables it. If that fails, run
+  `agy plugin enable chorus` and check with `agy plugin list --json`.
+- **Setup warns that it is replacing another agent's MCP key:** agy supports one Chorus
+  identity per OS user, so the newest agent now owns the global MCP server.
+- **`chorus agents run agy` uploads nothing:** the plugin is missing or disabled. Re-run
+  `chorus agents add --agents agy`.
+- **Tools are denied in daemon wakes:** the agent runs in the restricted posture. Switch it to
+  full autonomy if it should write code.
+- **Daemon is offline:** run `chorus daemon status`, then see
+  [Troubleshoot agent connections](/guides/troubleshooting/).

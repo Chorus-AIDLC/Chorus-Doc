@@ -146,6 +146,7 @@ export default defineConfig({
                 { slug: 'reference/agents/codex' },
                 { slug: 'reference/agents/trae' },
                 { slug: 'reference/agents/kiro' },
+                { slug: 'reference/agents/agy' },
                 { slug: 'reference/agents/openclaw' },
                 { slug: 'reference/agents/hermes' },
                 { slug: 'reference/agents/dsh' },

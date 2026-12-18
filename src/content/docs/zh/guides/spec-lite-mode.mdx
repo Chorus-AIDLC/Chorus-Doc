@@ -14,7 +14,7 @@ Spec-lite 是 Chorus 原生的轻量规格模式：一套小巧、纳入 git 管
 
 ## 什么时候会用到它
 
-在运行时给出的规格模式结果中查找 `CHORUS_SPEC_MODE=lite`。Claude Code、Codex、Kiro 和 Pi 在启动
+在运行时给出的规格模式结果中查找 `CHORUS_SPEC_MODE=lite`。Claude Code、Codex、Kiro、Antigravity CLI 和 Pi 在启动
 上下文中报告它，DeepSeek Harness（`dsh`）则在插件加载后的首个智能体步骤中提供。OpenClaw 不注入启动上下文，而是在阶段技能
 执行时解析；可用 `/chorus spec` 或 `/chorus status` 查看。
 
@@ -93,7 +93,7 @@ Spec-lite: .chorus/specs/<capability-slug>/<YYYY-MM-DD>-<change-slug>/
 
 ## 覆盖哪些运行时
 
-Spec-lite 随 Chorus 插件在 Claude Code、Codex、Kiro、Pi、OpenClaw 与 dsh 上提供。它们共享模式
+Spec-lite 随 Chorus 插件在 Claude Code、Codex、Kiro、Antigravity CLI、Pi、OpenClaw 与 dsh 上提供。它们共享模式
 规则，但启动机制不同，详见 [OpenSpec 模式](/zh/guides/openspec-mode/)。独立技能分发包不包含规格
 模式路由，仍按自由格式编写。
 

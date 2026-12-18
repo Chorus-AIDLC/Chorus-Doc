@@ -14,6 +14,7 @@ on that agent remotely.
 | [Codex](./codex/) | Chorus team | Codex users who want the complete Chorus workflow | Yes, with the Chorus daemon | Chorus daemon |
 | [TRAE CLI](./trae/) | Chorus team | TRAE CLI users who want the complete Chorus workflow | Yes, with the Chorus daemon | Chorus daemon |
 | [Kiro](./kiro/) | Chorus team | Kiro CLI users who want the complete Chorus workflow | Yes, with the Chorus daemon | Chorus daemon |
+| [Antigravity CLI](./agy/) | Chorus team | Antigravity CLI (`agy`) users who want the complete Chorus workflow | Yes, with the Chorus daemon | Chorus daemon |
 | [OpenClaw](./openclaw/) | Chorus team | OpenClaw users who already run its gateway | Yes, through OpenClaw | OpenClaw gateway |
 | [Hermes Agent](./hermes/) | Chorus team | Hermes users with a gateway serving a repository | Yes, through Hermes | Hermes gateway |
 | [DeepSeek Harness](./dsh/) | Chorus team | DeepSeek Harness users who want the complete Chorus workflow | Yes, with the Chorus daemon | Chorus daemon |
@@ -21,12 +22,12 @@ on that agent remotely.
 | [Pi](./pi/) | Chorus team | Pi users who want the complete Chorus workflow | Yes, with the Chorus daemon | Chorus daemon |
 | [Generic MCP client](./generic-mcp/) | MCP compatibility only | Calling Chorus tools from another MCP client | No | No |
 
-Claude Code, Codex, TRAE CLI, Kiro, Pi, and DeepSeek Harness are the supported Chorus daemon backends.
+Claude Code, Codex, TRAE CLI, Kiro, Antigravity CLI, Pi, and DeepSeek Harness are the supported Chorus daemon backends.
 OpenClaw stays online through its own gateway and plugin. OpenCode and generic MCP clients
 connect interactively and cannot be selected as a Chorus daemon backend.
 
 For API keys and permissions, start with [Prepare agent access](/guides/administrator-setup/).
-To make Claude Code, Codex, TRAE CLI, Kiro, Pi, or DeepSeek Harness available for remote work, complete
+To make Claude Code, Codex, TRAE CLI, Kiro, Antigravity CLI, Pi, or DeepSeek Harness available for remote work, complete
 the platform setup, then continue with [Operate the Chorus daemon](/guides/daemon-operations/).
 
 [Hermes](/reference/agents/hermes/) stays online through its own gateway, not the Chorus daemon. It supports comment-based command approvals and interrupt/resume; research and idea-creation operation turns are not supported by its gateway.
@@ -40,7 +41,7 @@ current — it does not repeat the install steps.
 The plugin turns an AI coding runtime into a Chorus collaborator: it exposes the Chorus MCP
 tools, the stage workflow skills, reviewer sub-agents, and session lifecycle automation. It
 is published once per runtime and named `chorus`. Claude Code and Codex are covered in full
-below; OpenClaw, Kiro, and Pi have narrower or differently shaped capabilities, so they get
+below; OpenClaw, Kiro, Antigravity CLI, and Pi have narrower or differently shaped capabilities, so they get
 short notes with links instead.
 
 ### Claude Code
@@ -92,7 +93,7 @@ workflow skills and hooks. The MCP server is configured the same keyless
 way, in `$TRAE_HOME/traecli.toml` and `$TRAE_HOME/.env` (default `~/.trae`). traecli runs the
 plugin hooks only after you trust them. See [TRAE CLI](/reference/agents/trae/).
 
-### Other first-party integrations: OpenClaw, Kiro, and Pi
+### Other first-party integrations: OpenClaw, Kiro, Antigravity CLI, and Pi
 
 These runtimes have first-party integrations, but their capabilities differ from Claude
 Code and Codex. Treat the notes below as pointers, not a parity claim.
@@ -102,12 +103,16 @@ Code and Codex. Treat the notes below as pointers, not a parity claim.
   workflow lifecycle hooks. See [OpenClaw](/reference/agents/openclaw/).
 - **Kiro** — an integration with tools, workflow skills, reviewer agents, and hooks,
   installable per workspace or user-wide. See [Kiro](/reference/agents/kiro/).
+- **Antigravity CLI (`agy`)** — a plugin with workflow skills, read-only reviewer subagents,
+  and session hooks; the Chorus MCP server is registered globally, so agy supports one Chorus
+  identity per OS user. agy is a wakeable daemon backend. See
+  [Antigravity CLI](/reference/agents/agy/).
 - **Pi** — the published `@chorus-aidlc/chorus-pi` package provides workflow skills, bundled sub-agents, and session hooks. Stable Pi `>=0.99.0 <2.0.0` uses native MCP; `0.84.4–0.98.x` uses the verified legacy adapter. Pi is a wakeable daemon backend (Pi 0.85.0 or newer within that range) but has no permission sandbox. See [Pi](/reference/agents/pi/).
 
 ## Upgrade the plugin
 
 Upgrades happen in place; your agent key and Chorus URL are unaffected. For configured Claude
-Code, Codex, TRAE CLI, Kiro, and Pi profiles, `chorus upgrade --plugins` updates the CLI and Chorus
+Code, Codex, TRAE CLI, Kiro, Antigravity CLI, and Pi profiles, `chorus upgrade --plugins` updates the CLI and Chorus
 plugins without re-registering agents or rotating credentials. See
 [CLI upgrade scope and completion](/reference/cli/#upgrade-the-cli-and-plugins). The setup
 flow below is still useful for selecting agents or changing credentials.
@@ -134,7 +139,7 @@ flow below is still useful for selecting agents or changing credentials.
 - **Codex** — re-running `chorus agents add --agents codex` refreshes the `~/.codex/.env` credential (and the plugin, when you accept the update prompt or
   pass `--yes`), and is also how you rotate the agent key. Finish with `/plugins` inside Codex.
 
-For OpenClaw, Kiro, and Pi, re-run `chorus agents add` and accept the plugin update, or upgrade through
+For OpenClaw, Kiro, Antigravity CLI, and Pi, re-run `chorus agents add` and accept the plugin update, or upgrade through
 the same mechanism you installed with, as described on each platform page above.
 
 ## Uninstall the plugin
@@ -147,7 +152,7 @@ the same mechanism you installed with, as described on each platform page above.
   `~/.codex/config.toml` and the Chorus keys from `~/.codex/.env` to fully disconnect. A
   one-time backup is kept at `config.toml.chorus-bak`.
 
-For OpenClaw, Kiro, and Pi, remove the integration through the runtime's own plugin or
+For OpenClaw, Kiro, Antigravity CLI, and Pi, remove the integration through the runtime's own plugin or
 package manager as described on its platform page above.
 
 ## Version alignment
@@ -187,7 +192,7 @@ for running a runtime as a background service, see
   - State Claude Code and Codex capabilities exactly: both ship all three reviewers
     (proposal, task, code); only Claude Code exposes the `userConfig` toggle surface, so on
     Codex those behaviors are governed by the skills and hooks directly. Never present
-    OpenClaw, Kiro, or Pi as having parity with the primary runtimes.
+    OpenClaw, Kiro, Antigravity CLI, or Pi as having parity with the primary runtimes.
   - The plugin and skill versions are a single number tracking the Chorus application
     version; do not describe an independent skill install.
 - **Cite:** the Claude Code and Codex plugin manifests and documentation in the
