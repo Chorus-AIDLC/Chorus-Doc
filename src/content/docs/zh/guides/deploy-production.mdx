@@ -42,6 +42,7 @@ Chorus 在生产运行中读取的环境变量：
 | `DEFAULT_USER` | 可选 | 可选的旧版 Default Auth 邮箱，需同时设置 `DEFAULT_PASSWORD`。按需创建用户和工作区，不会创建托管本地账号或授予本地工作区管理员角色。 |
 | `DEFAULT_PASSWORD` | 可选 | 内置登录使用的密码。 |
 | `REDIS_URL` | 可选 | 用于 SSE 和认证计数器的共享 Redis，多实例一致性需要它；也可使用 `REDIS_HOST` 和其他独立 Redis 变量。 |
+| `PENDING_DIGEST_HOUR` | 可选 | 每天发送待处理摘要的起始小时（`0`–`23`，服务器本地时间），默认 `9`。 |
 
 </div>
 

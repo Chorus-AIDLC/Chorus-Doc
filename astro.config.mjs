@@ -163,6 +163,7 @@ export default defineConfig({
           items: [
             { slug: 'guides/account-and-workspace' },
             { slug: 'guides/notifications' },
+            { slug: 'guides/pending' },
             { slug: 'guides/activity-stream' },
             { slug: 'guides/manage-agents' },
             { slug: 'guides/agent-teams' },
