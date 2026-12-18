@@ -50,6 +50,7 @@ The variables Chorus reads in a production run:
 | `DEFAULT_USER` | Optional | Optional legacy Default Auth email; requires `DEFAULT_PASSWORD`. Creates its user and workspace as needed, not a managed local account or local Workspace Admin. |
 | `DEFAULT_PASSWORD` | Optional | Password for the built-in login. |
 | `REDIS_URL` | Optional | Shared Redis for SSE and authentication counters; required for multi-instance consistency. Alternatively set `REDIS_HOST` and the individual Redis variables. |
+| `PENDING_DIGEST_HOUR` | Optional | Hour of the day (`0`–`23`, server local time) after which the daily pending digest is sent. Default `9`. |
 
 </div>
 

@@ -1,0 +1,89 @@
+---
+title: Pending items
+description: See every approval, verification, elaboration question, and agent problem waiting on you across projects, and act on it from one page.
+docsLocale: en
+route: /guides/pending/
+sidebar:
+  order: 4
+---
+
+The **Pending** page lists everything that is currently waiting on you, across all of your
+projects: proposals to approve, tasks to verify, elaboration questions to answer, and agent
+runs that stopped. Unlike notifications, an item stays on the list until the work behind it
+is actually handled. Reading or clearing a notification does not remove it.
+
+## Open the Pending page
+
+Select **Pending** in the sidebar. It is also available inside a project, and on mobile from
+the inbox button in the header. A badge shows how many items are waiting; it is hidden when
+nothing is.
+
+## What appears on the list
+
+You only see items where you are the person being waited on, in projects you can still
+access:
+
+| Type | Appears when | Who sees it |
+| --- | --- | --- |
+| **Proposal approval** | A proposal is submitted for review. | The person who created or assigned the idea the proposal comes from. |
+| **Task verification** | A task is submitted for verification. | The person who created or assigned the task's idea. For a Quick Task with no idea, the person who created or assigned the task. |
+| **Elaboration** | An elaboration round has questions waiting for answers. | The person who created or assigned the idea. |
+| **Run interrupted** | An agent's run was stopped by a user or ended by a crash. | The agent's owner. |
+| **Wake failed** | Chorus could not start an agent's turn, and nothing has run since. | The agent's owner. |
+| **Agent offline** | An agent that uses the daemon is offline while it still has unfinished assigned tasks or ideas. | The agent's owner. |
+
+An item disappears as soon as its wait ends, for example when the proposal is approved,
+rejected, or withdrawn, or when the task is verified or reopened, whether you handled it here
+or somewhere else.
+
+Each item shows the project, why it is waiting, who it came from, how long it has been
+waiting, and links to the related idea, proposal, acceptance criteria, session, or agent. It
+also shows what handling it unblocks: how many documents and tasks a proposal creates, how
+many downstream tasks a verified task unblocks, that an answered idea can move on to a
+proposal, or how many items an offline agent is holding up. The oldest items come first.
+
+## Filter the list
+
+Use the tabs to show **All** items, **Approvals** (proposals and task verification),
+**Elaboration**, or **Execution** (agent problems). Use the project filter to show one project
+or **All projects**.
+
+## Act on an item
+
+You can handle approvals and verifications without leaving the page:
+
+- **Approve** or **Reject** a proposal. Rejecting requires a reason, which goes back to the
+  author.
+- **Verify** a task, or **Reopen** it to send it back to in progress, with an optional note.
+
+Each action asks you to confirm and shows what you are about to accept: the proposal's
+document and task drafts, or the task's acceptance-criteria status, together with when it was
+last updated. The same summary appears when you approve a proposal or verify a task from its
+own page.
+
+The rules are the same as on the detail pages. You need permission to edit the project, or
+these buttons are not shown, and a task can only be verified when all of its required
+acceptance criteria have passed. If the item changed after you opened the dialog, for
+example the proposal was edited or already handled, nothing is applied: Chorus refreshes the
+list and asks you to review it again.
+
+For the other types, follow the link to where the work is handled: **Answer questions** opens
+the idea's elaboration, **Open session** opens the interrupted or failed run, and **Open**
+takes you to the related agent or item.
+
+## Notifications and the daily digest
+
+A notification about a proposal review, a task verification, or an elaboration round shows
+**No longer pending** once that wait has been handled, so you can tell which notifications
+still need you.
+
+Once a day, if anything in a project is waiting on you, Chorus sends you one **Daily pending
+digest** notification for that project with a count of each type. Selecting it opens the
+Pending page filtered to that project. Turn it off with the **Daily Digest** toggle in your
+[notification preferences](/guides/notifications/#notification-preferences).
+
+## Next
+
+- [Review a proposal](/guides/review-a-proposal/) in full on its detail page.
+- [Verify and complete](/guides/verify-and-complete/) a task against its acceptance criteria.
+- Recover a stopped run with [Interrupt and resume a session](/guides/session-recovery/).
