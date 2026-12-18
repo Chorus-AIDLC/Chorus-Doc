@@ -98,7 +98,8 @@ UI 内の**再開**（Resume）ボタンの代わりに、自分のターミナ�
 - **Claude Code** — `claude --resume <sessionId>`
 - **Codex** — `codex exec resume <thread_id>`
 - **Kiro** — `kiro-cli chat --resume-id <sessionId>`
+- **Antigravity CLI** — `agy --conversation <sessionId>`
 
-ID の形式はバックエンドごとに異なりますが、コピーされる値はそのバックエンドが受け付ける形式になっています。正確なコマンドは、各プラットフォームのリファレンスページ（[Claude Code](/ja/reference/agents/claude-code/)、[Codex](/ja/reference/agents/codex/)、[Kiro](/ja/reference/agents/kiro/)）をご覧ください。
+ID の形式はバックエンドごとに異なりますが、コピーされる値はそのバックエンドが受け付ける形式になっています。正確なコマンドは、各プラットフォームのリファレンスページ（[Claude Code](/ja/reference/agents/claude-code/)、[Codex](/ja/reference/agents/codex/)、[Kiro](/ja/reference/agents/kiro/)、[Antigravity CLI](/ja/reference/agents/agy/)）をご覧ください。
 
 Chorus は、エージェントごとに、着想一つにつき主となる会話を一つだけ保ちます。別の作業ディレクトリからその着想の作業を始めても、Chorus は新しい会話を始めるのではなく、その会話をそのディレクトリへ移します。そのため、最後にどこで実行されていたかにかかわらず、各エージェントが引き継げる着想の会話は常に一つだけです。タスクやレビューの子会話には専用のセッション ID があるので、続けたい子会話から ID をコピーしてください。着想の会話からではありません。全体の仕組みは[オンラインエージェント総覧](/ja/guides/online-agents-overview/)をご覧ください。

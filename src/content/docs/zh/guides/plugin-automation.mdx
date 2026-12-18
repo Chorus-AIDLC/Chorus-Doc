@@ -111,7 +111,7 @@ Codex 插件是一个移植版，而非完全镜像。它运行**与 Claude Code
 - **没有 `userConfig` 开关面板。** Codex 不提供 `enable*` 评审开关，也不提供轮次上限设置。评审提示由 Codex 的技能和钩子直接驱动，因此无法像在 Claude Code 上那样在安装时关闭，例如代码评审提示默认开启，且没有用于禁用它的开关。
 - **原生派生方式。** 主智能体通过 Codex 自带的 `spawn_agent` / `wait_agent` 调用评审子智能体，而不是 Claude Code 的 Agent Teams；Codex 也没有与 `TeammateIdle`、`TaskCompleted` 钩子对应的事件。
 
-OpenClaw、Kiro 和 Pi 运行环境上的自动化行为有所不同。不要假定它们与 Claude Code 一致，请查看[智能体平台](/zh/reference/agents/)参考页中各运行环境的页面，了解它们各自支持什么。
+OpenClaw、Kiro、Antigravity CLI 和 Pi 运行环境上的自动化行为有所不同。不要假定它们与 Claude Code 一致，请查看[智能体平台](/zh/reference/agents/)参考页中各运行环境的页面，了解它们各自支持什么。
 
 ## 面向智能体
 

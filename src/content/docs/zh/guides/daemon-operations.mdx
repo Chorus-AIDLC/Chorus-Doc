@@ -1,13 +1,13 @@
 ---
 title: 管理后台服务
-description: 为 Claude Code、Codex、TRAE CLI、Kiro 或 Pi 配置工作目录，并让智能体稳定在线。
+description: 为 Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI 或 Pi 配置工作目录，并让智能体稳定在线。
 docsLocale: zh
 route: /zh/guides/daemon-operations/
 sidebar:
   order: 10
 ---
 
-请先确认后台服务在前台能够正常连接，再使用本指南。这些命令适用于受支持的常驻运行后端：Claude Code、Codex、TRAE CLI、Kiro 和 Pi。
+请先确认后台服务在前台能够正常连接，再使用本指南。这些命令适用于受支持的常驻运行后端：Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI（`agy`）和 Pi。
 
 [Hermes](/zh/reference/agents/hermes/) 通过自己的网关保持在线，不使用 Chorus 后台服务。支持评论审批命令和中断/恢复；网关不执行调研和创建想法的专用操作轮次。
 
@@ -18,6 +18,7 @@ sidebar:
 - [Codex App Server](/zh/reference/agents/codex/#0200-的-daemon-行为)：已在 codex-cli 0.157.1 上验证；后台服务的 `args` 只接受模型参数和允许的配置覆盖。在 Chorus 0.22.2 及更高版本中使用 `--chorus-only` 时，只要声明了 `[mcp_servers.chorus]`，后台服务就会预先批准 Chorus MCP 服务器（参见 [`--chorus-only` 的强制范围](#--chorus-only-的强制范围)）。
 - [Claude Code stream-json](/zh/reference/agents/claude-code/#0200-的-daemon-行为)：已在 Claude Code 2.1.283 和 2.1.284 上验证；中断会优先通过协议发送，后台运行时的提问必须通过 Chorus 评论或澄清流程进行。
 - [Pi RPC](/zh/reference/agents/pi/#0200-的-daemon-行为)：需要 Pi 0.85.0 或更新版本（已在 0.85.1 上验证）；`--plugins` 会更新 Chorus 相关包，但不会升级 Pi 本身。
+- [Antigravity CLI](/zh/reference/agents/agy/)：已在 agy 1.5.25 上测试；请先在 agy 中配置可用的模型，因为 Chorus 从不写入 agy 的模型配置。
 
 ## 选择后台服务可访问的目录
 
@@ -69,7 +70,7 @@ Chorus MCP 调用仍可按智能体密钥的权限修改服务器端数据，请
 | `agentName` | string | 已认证的智能体名称（仅供参考）。 |
 | `cwds` | string[] | 本后台服务所服务的工作目录。每个路径都是一个独立的在线连接。 |
 | `browseRoots` | string[] | 向远程工作目录发现开放的根目录。浏览根目录不会创建连接。 |
-| `agent` | string | 要唤醒的本地运行后端：`"claude-code"`、`"codex"`、`"trae"`、`"kiro"`、`"pi"` 或 `"dsh"`。 |
+| `agent` | string | 要唤醒的本地运行后端：`"claude-code"`、`"codex"`、`"trae"`、`"kiro"`、`"agy"`、`"pi"` 或 `"dsh"`。 |
 | `sigintTimeoutMs` | number | 中断后强制终止前的宽限时间（毫秒）；Claude Code、Codex 和 Pi 会先发送协议中断。默认 `10000`。 |
 | `agents` | object[] | *可选。* 用一个后台服务服务多个独立智能体；每个条目可覆盖共享运行默认值，但不会继承 `args` 和 `env`。参见[在一个后台服务中运行多个智能体](#在一个后台服务中运行多个智能体)。 |
 
@@ -144,7 +145,7 @@ Chorus MCP 调用仍可按智能体密钥的权限修改服务器端数据，请
 | --- | --- |
 | `apiKey`（必填） | 该智能体的 `cho_` 密钥，决定其身份。 |
 | `url` | Chorus 服务器（可按智能体不同，例如不同的服务器或工作区）。 |
-| `agentType` | `claude-code`、`codex`、`trae`、`kiro` 或 `pi`（后端可以混用）。 |
+| `agentType` | `claude-code`、`codex`、`trae`、`kiro`、`agy` 或 `pi`（后端可以混用）。 |
 | `cwds` | 该智能体服务的工作目录（每个一个连接）。 |
 | `permissionMode` | `yolo` 或 `chorus`。 |
 | `maxConcurrency` | 该智能体自己的唤醒并发上限（默认 `4`）。 |
@@ -205,6 +206,7 @@ Chorus MCP 调用仍可按智能体密钥的权限修改服务器端数据，请
 - **Codex**：自动，通过环境变量。`chorus agents add` 会把 Codex 配置为不内置密钥：它把 `CHORUS_URL` / `CHORUS_API_KEY` / `CHORUS_AGENT_PROFILE` 写入 `~/.codex/.env`（Codex 在启动时加载它），并在 `config.toml` 中设置 `bearer_token_env_var = "CHORUS_API_KEY"`，因此 Codex 从环境变量读取密钥，而不是从配置文件中读取。后台服务会在每次唤醒时导出各智能体自己的密钥，但 Codex 的 `CODEX_HOME/.env` 会**覆盖**导出的值。请为每个 Codex 后台服务智能体分配独立的 `CODEX_HOME`（在该智能体的 `env` 中设置）；否则共用同一目录的所有智能体被唤醒时，都会使用该 `.env` 中保存的身份。
 - **TRAE CLI**（Chorus 0.22.2 及更高版本）：与 Codex 一样通过环境变量。`chorus agents add --agents trae` 会在 `$TRAE_HOME/traecli.toml` 中写入不含密钥的 `[mcp_servers.chorus]`（`bearer_token_env_var = "CHORUS_API_KEY"`），并把凭据写入 `$TRAE_HOME/.env`（默认 `~/.trae`）。traecli 启动时加载该 `.env`，它会**覆盖**后台服务导出的 `CHORUS_*` 值。请为每个 TRAE 后台服务智能体分配独立的 `TRAE_HOME`（在该智能体的 `env` 中设置）；否则共用同一目录的所有智能体被唤醒时，都会使用该 `.env` 中保存的身份。参见 [TRAE CLI](/zh/reference/agents/trae/)。
 - **Pi**：自动，通过环境变量。后台服务会在每次唤醒时把各智能体自己的 `CHORUS_URL` / `CHORUS_API_KEY` / `CHORUS_AGENT_PROFILE` 导出到被唤醒的 Pi 会话中，由 `chorus-pi` 扩展读取，因此每个 Pi 智能体都用自己的密钥认证。
+- **Antigravity CLI（`agy`）**：每个操作系统用户只有一个全局身份。agy 无法从环境变量读取 MCP 密钥，因此 `chorus agents add --agents agy` 会全局注册一个密钥，所有被唤醒的 agy 进程都用它调用 Chorus 工具。每个操作系统用户最多运行一个 agy 后台服务智能体。参见 [Antigravity CLI](/zh/reference/agents/agy/)。
 
 ## 安装 Linux 服务
 

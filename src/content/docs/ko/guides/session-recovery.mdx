@@ -98,7 +98,8 @@ UI의 **재개** 버튼 대신 자신의 터미널에서 대화를 이어 갈 �
 - **Claude Code** — `claude --resume <sessionId>`
 - **Codex** — `codex exec resume <thread_id>`
 - **Kiro** — `kiro-cli chat --resume-id <sessionId>`
+- **Antigravity CLI** — `agy --conversation <sessionId>`
 
-백엔드마다 ID 형식이 다르며, 복사되는 값은 해당 백엔드가 받아들이는 형식입니다. 정확한 명령은 각 플랫폼의 참고 문서([Claude Code](/ko/reference/agents/claude-code/), [Codex](/ko/reference/agents/codex/), [Kiro](/ko/reference/agents/kiro/))를 확인하세요.
+백엔드마다 ID 형식이 다르며, 복사되는 값은 해당 백엔드가 받아들이는 형식입니다. 정확한 명령은 각 플랫폼의 참고 문서([Claude Code](/ko/reference/agents/claude-code/), [Codex](/ko/reference/agents/codex/), [Kiro](/ko/reference/agents/kiro/), [Antigravity CLI](/ko/reference/agents/agy/))를 확인하세요.
 
 Chorus는 에이전트마다 아이디어 하나에 주 대화를 하나만 유지합니다. 다른 작업 디렉터리에서 그 아이디어의 작업을 시작하면 Chorus는 새 대화를 만들지 않고 이 대화를 그곳으로 옮깁니다. 따라서 마지막에 어디서 실행되었든 각 에이전트가 이어받을 아이디어 대화는 언제나 하나뿐입니다. 작업과 검토 하위 대화에는 각자의 세션 ID가 있으니, 아이디어 대화가 아니라 이어 가려는 하위 대화에서 ID를 복사하세요. 전체 구조는 [온라인 에이전트 개요](/ko/guides/online-agents-overview/)를 참고하세요.

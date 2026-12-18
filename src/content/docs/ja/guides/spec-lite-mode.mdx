@@ -16,7 +16,7 @@ Spec-lite は Chorus 独自の軽量な仕様モードです。git で追跡さ�
 
 ## いつ選ばれるか
 
-実行環境の仕様モードの結果が `CHORUS_SPEC_MODE=lite` か確認してください。Claude Code、Codex、Kiro、Pi は
+実行環境の仕様モードの結果が `CHORUS_SPEC_MODE=lite` か確認してください。Claude Code、Codex、Kiro、Antigravity CLI、Pi は
 開始時のコンテキストで、DeepSeek Harness（`dsh`）はプラグイン読み込み後の最初のエージェントステップで報告します。OpenClaw は開始時に
 注入せず、ステージスキルの実行時に解決します。`/chorus spec` または `/chorus status` で確認できます。
 
@@ -98,7 +98,7 @@ Chorus 経由で進捗を報告します。こうすることで、共有フォ�
 
 ## 対応している実行環境
 
-Spec-lite は Chorus プラグインとともに Claude Code、Codex、Kiro、Pi、OpenClaw、dsh で提供されます。
+Spec-lite は Chorus プラグインとともに Claude Code、Codex、Kiro、Antigravity CLI、Pi、OpenClaw、dsh で提供されます。
 モードの規則は共通ですが、開始の仕組みは異なります。[OpenSpec ガイド](/ja/guides/openspec-mode/)を
 参照してください。スタンドアロンのスキル配布物には仕様モードのルーティングがなく、引き続き自由形式の文書を書きます。
 

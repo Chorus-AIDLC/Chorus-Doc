@@ -18,7 +18,7 @@ files changes.
 ## When you get it
 
 Look for `CHORUS_SPEC_MODE=lite` in the runtime's spec-mode result. Claude Code, Codex,
-Kiro, and Pi report it in startup context; DeepSeek Harness (`dsh`) provides it on the first
+Kiro, Antigravity CLI, and Pi report it in startup context; DeepSeek Harness (`dsh`) provides it on the first
 agent step after plugin load. OpenClaw resolves it during the stage skill instead of injecting startup
 context; use `/chorus spec` or `/chorus status` to inspect it.
 
@@ -112,7 +112,7 @@ sessions at once.
 
 ## Where it ships
 
-Spec-lite ships with the Chorus plugin on Claude Code, Codex, Kiro, Pi, OpenClaw, and dsh.
+Spec-lite ships with the Chorus plugin on Claude Code, Codex, Kiro, Antigravity CLI, Pi, OpenClaw, and dsh.
 They share the same mode rules, not the same startup mechanism; see the
 [OpenSpec guide](/guides/openspec-mode/) for the runtime differences. The standalone skill
 distribution does not include spec-mode routing and keeps writing free-form documents.

@@ -52,7 +52,7 @@ without this command, install the new release first with `npm install --global @
 ### What `--plugins` refreshes
 
 It reads `~/.chorus/daemon.json` and refreshes entries whose type is explicitly set to Claude
-Code, Codex, TRAE CLI, Kiro, or Pi, including those with daemon waking disabled. Each entry's `env`, `PATH`,
+Code, Codex, TRAE CLI, Kiro, Antigravity CLI, or Pi, including those with daemon waking disabled. Each entry's `env`, `PATH`,
 and custom config home determine the target. Shared destinations are updated once;
 distinct homes are handled separately. The command currently reads only the default file,
 not the path set in `CHORUS_DAEMON_CONFIG_PATH`.
@@ -61,6 +61,8 @@ not the path set in `CHORUS_DAEMON_CONFIG_PATH`.
 - **Kiro:** refresh Chorus templates from the entry's configured Chorus instance. Upgrade
   that server first so it serves the new templates. Conflicting instance URLs for one shared
   destination are reported as incomplete.
+- **Antigravity CLI:** reinstall the Chorus plugin from the entry's configured Chorus instance
+  through agy's own plugin commands.
 - **Pi:** stable `>=0.99.0 <2.0.0` uses native MCP and updates only eligible `@chorus-aidlc/chorus-pi` installations. Pi `0.84.4–0.98.x` retains the verified `pi-mcp-adapter@5.0.0` pin. Other adapter constraints and Chorus pins/ranges/tags are preserved and may leave setup or latest refresh incomplete. No update of all extensions, Pi itself, or automatic removal of an existing adapter is performed. See [Pi setup and migration](/reference/agents/pi/).
 
 If a host CLI is installed but its Chorus plugin is missing, the command installs the
@@ -102,7 +104,7 @@ chorus agents add --agents claude,codex \
   --url https://chorus.example.com --api-key cho_xxx
 ```
 
-Setup can be rerun to add agents or refresh credentials. Supported agents are Claude Code, Codex, TRAE CLI (trae), Kiro, Pi, OpenCode, OpenClaw, Hermes, and DeepSeek Harness (dsh). Pi setup selects native MCP for stable `>=0.99.0 <2.0.0` or `pi-mcp-adapter@5.0.0` for `0.84.4–0.98.x`, alongside `chorus-pi`. Missing, unsupported, or uncertain Pi versions receive guidance rather than an unconditional MCP-complete claim. See [Pi](/reference/agents/pi/).
+Setup can be rerun to add agents or refresh credentials. Supported agents are Claude Code, Codex, TRAE CLI (trae), Kiro, Antigravity CLI (agy), Pi, OpenCode, OpenClaw, Hermes, and DeepSeek Harness (dsh). Pi setup selects native MCP for stable `>=0.99.0 <2.0.0` or `pi-mcp-adapter@5.0.0` for `0.84.4–0.98.x`, alongside `chorus-pi`. Missing, unsupported, or uncertain Pi versions receive guidance rather than an unconditional MCP-complete claim. See [Pi](/reference/agents/pi/).
 
 Useful flags (`chorus agents add --help` lists them all):
 
@@ -110,7 +112,7 @@ Useful flags (`chorus agents add --help` lists them all):
 - `--url` / `--api-key` — supply the credential non-interactively (env: `CHORUS_URL` / `CHORUS_API_KEY`).
 - `--dsh-profile <name>` — the DeepSeek Harness profile to install the bundle into.
 - `--daemon-wake <a,b>` / `--daemon-wake-all` — opt the named (or every) wakeable agent into
-  daemon waking. Wakeable agents (Claude Code, Codex, TRAE CLI, Kiro, Pi) are added *parked* by default —
+  daemon waking. Wakeable agents (Claude Code, Codex, TRAE CLI, Kiro, Antigravity CLI, Pi) are added *parked* by default —
   reachable by `chorus mcp` but not woken by the daemon until opted in here or at the
   per-agent TTY prompt. From Chorus 0.22.2 this also works for an agent that is already
   configured; see [Re-run setup for a configured agent](#re-run-setup-for-a-configured-agent).
@@ -185,7 +187,7 @@ chorus agents run --name work --type codex -- resume # override the backend, the
 - **What's injected** (into the launched process only — never your shell, never printed):
   `CHORUS_URL`, `CHORUS_API_KEY`, and `CHORUS_AGENT_PROFILE`.
 - **Which binary** — defaults to the agent's stored backend; `--type` overrides it. Types map to
-  `claude`, `codex`, `kiro-cli`, `pi`, `traecli`, `opencode`, `openclaw`, and `dsh`. Agents
+  `claude`, `codex`, `kiro-cli`, `agy`, `pi`, `traecli`, `opencode`, `openclaw`, and `dsh`. Agents
   added as OpenCode / OpenClaw / DeepSeek Harness are stored as `offline` (the daemon will not
   auto-wake them), so pass `--type` explicitly to launch those.
 - **Passthrough** — everything after `--` goes to the agent verbatim, so its full flag surface is
@@ -197,8 +199,9 @@ Every `chorus agents run` is also registered as a conversation for that
 agent in Chorus, so you can start work in the terminal and pick it up from the Chorus UI later.
 
 - **See it live.** The conversation appears in the agent's chat list while you work. User and
-  assistant messages show up as you type (tool calls and thinking are not shown). Kiro uploads
-  the conversation once, when you exit.
+  assistant messages show up as you type (tool calls and thinking are not shown). Kiro and
+  Antigravity CLI upload the conversation once, when you exit; Antigravity CLI needs its Chorus
+  plugin for this (see [Antigravity CLI](/reference/agents/agy/)).
 - **Send from Chorus while the terminal is open.** The conversation shows **Running in terminal**,
   and anything you send is queued. Nothing is typed into your terminal session.
 - **Exit, and Chorus continues.** When you quit the agent, the Chorus daemon running on the
@@ -252,6 +255,7 @@ the configured option and its value:
 | `codex` | `--model` / `-m` / config key `model`; config key `model_reasoning_effort` |
 | `trae` | Same as `codex` |
 | `kiro` | `--model`, `--effort` |
+| `agy` | `--model`, `--effort` |
 | `pi` | `--model`, `--thinking`, `--provider` |
 | `opencode` | `--model` / `-m` |
 | `openclaw` | `--model`, `--thinking` on `agent` (`-m` means message, not model) |
@@ -345,7 +349,7 @@ configuration so interactive sessions authenticate without any manual export:
 | DeepSeek Harness | `$DSH_HOME/.env`. |
 | Hermes | `$HERMES_HOME/.env` (default `~/.hermes/.env`, mode `0600`); remote MCP configuration stores a key placeholder. |
 
-Kiro, OpenCode, and OpenClaw read their credential from their own installed configuration
+Kiro, Antigravity CLI, OpenCode, and OpenClaw read their credential from their own installed configuration
 or, for a daemon-woken Kiro, from the per-wake environment the daemon exports.
 
 ## For agents

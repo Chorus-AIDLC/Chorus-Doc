@@ -97,7 +97,8 @@ DeepSeek Harness（`dsh`）每轮默认限时 30 分钟，可通过 `CHORUS_DSH_
 - **Claude Code**：`claude --resume <sessionId>`
 - **Codex**：`codex exec resume <thread_id>`
 - **Kiro**：`kiro-cli chat --resume-id <sessionId>`
+- **Antigravity CLI**：`agy --conversation <sessionId>`
 
-每种运行后端都有自己的 ID 格式，复制到的值就是该后端所接受的形式。各平台的确切命令见对应参考页：[Claude Code](/zh/reference/agents/claude-code/)、[Codex](/zh/reference/agents/codex/) 和 [Kiro](/zh/reference/agents/kiro/)。
+每种运行后端都有自己的 ID 格式，复制到的值就是该后端所接受的形式。各平台的确切命令见对应参考页：[Claude Code](/zh/reference/agents/claude-code/)、[Codex](/zh/reference/agents/codex/)、[Kiro](/zh/reference/agents/kiro/) 和 [Antigravity CLI](/zh/reference/agents/agy/)。
 
 Chorus 为每个智能体在每个想法上只保留一条主对话。如果你从另一个工作目录对该想法开始工作，Chorus 会把这条对话移到那里，而不是新开一条，因此无论它最后在哪里运行，每个智能体可接管的想法对话始终只有一条。任务和评审子对话有各自的会话 ID：请从你想继续的那条子对话中复制 ID，而不是从想法的对话中复制。完整模型见[在线智能体总览](/zh/guides/online-agents-overview/)。

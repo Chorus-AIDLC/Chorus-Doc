@@ -7,7 +7,7 @@ sidebar:
   order: 10
 ---
 
-フォアグラウンドのデーモン接続を確認した後に、このガイドを使ってください。コマンドは、対応する常駐バックエンド（Claude Code、Codex、TRAE CLI、Kiro、Pi）に適用されます。
+フォアグラウンドのデーモン接続を確認した後に、このガイドを使ってください。コマンドは、対応する常駐バックエンド（Claude Code、Codex、TRAE CLI、Kiro、Antigravity CLI（`agy`）、Pi）に適用されます。
 
 [Hermes](/ja/reference/agents/hermes/) は Chorus daemon ではなく自前のゲートウェイでオンラインを維持します。コメント承認と中断・再開に対応しますが、調査とアイデア作成の専用操作ターンは実行しません。
 
@@ -18,6 +18,7 @@ sidebar:
 - [Codex App Server](/ja/reference/agents/codex/#0200-のデーモン動作)：codex-cli 0.157.1 で検証済み。デーモンの `args` はモデル指定と許可された設定だけに対応します。Chorus 0.22.2 以降の `--chorus-only` では、`[mcp_servers.chorus]` が宣言されていれば、デーモンが Chorus MCP サーバーを事前承認します（[`--chorus-only` で強制される内容](#--chorus-only-で強制される内容)を参照）。
 - [Claude Code stream-json](/ja/reference/agents/claude-code/#0200-のデーモン動作)：Claude Code 2.1.283 と 2.1.284 で検証済み。中断はまずプロトコル経由で行い、バックグラウンドでの質問には Chorus のコメントか要件詳細化を使います。
 - [Pi RPC](/ja/reference/agents/pi/#0200-のデーモン動作)：Pi 0.85.0 以降が必要です（0.85.1 で検証済み）。`--plugins` は Chorus のパッケージを更新しますが、Pi 本体は更新しません。
+- [Antigravity CLI](/ja/reference/agents/agy/)：agy 1.5.25 でテスト済みです。Chorus は agy のモデル設定に書き込まないため、先に agy で動作するモデルを設定してください。
 
 ## デーモンがアクセスできる範囲を選ぶ
 
@@ -63,7 +64,7 @@ Chorus MCP はエージェントキーの権限に応じてサーバー側のデ
 | `agentName` | string | 認証済みエージェントの名前（参考情報）。 |
 | `cwds` | string[] | このデーモンが提供する作業ディレクトリ。各パスは一つの独立したオンライン接続です。 |
 | `browseRoots` | string[] | リモートの作業ディレクトリ探索に公開するルート。browse root は接続を作りません。 |
-| `agent` | string | 起動するローカルバックエンド：`"claude-code"`、`"codex"`、`"trae"`、`"kiro"`、`"pi"`、`"dsh"`。 |
+| `agent` | string | 起動するローカルバックエンド：`"claude-code"`、`"codex"`、`"trae"`、`"kiro"`、`"agy"`、`"pi"`、`"dsh"`。 |
 | `sigintTimeoutMs` | number | 中断から強制終了までの猶予（ミリ秒）。Claude Code、Codex、Pi はまずプロトコルで中断します。既定値 `10000`。 |
 | `agents` | object[] | *任意。* 1 つのデーモンで複数の独立したエージェントを動かします。各エントリは共有ランタイムの既定値を上書きできますが、`args` と `env` は継承されません。[1 つのデーモンで複数のエージェントを動かす](#1-つのデーモンで複数のエージェントを動かす)を参照。 |
 
@@ -136,7 +137,7 @@ Chorus MCP はエージェントキーの権限に応じてサーバー側のデ
 | --- | --- |
 | `apiKey`（必須） | エージェントの `cho_` キー。そのアイデンティティを決めます。 |
 | `url` | Chorus サーバー（エージェントごとに異なってよい。別のサーバーやワークスペース）。 |
-| `agentType` | `claude-code`、`codex`、`trae`、`kiro`、`pi`（バックエンドは混在可）。 |
+| `agentType` | `claude-code`、`codex`、`trae`、`kiro`、`agy`、`pi`（バックエンドは混在可）。 |
 | `cwds` | このエージェントが提供する作業ディレクトリ（それぞれ 1 接続）。 |
 | `permissionMode` | `yolo` または `chorus`。 |
 | `maxConcurrency` | このエージェント自身の起動同時実行数の上限（既定値 `4`）。 |
@@ -197,6 +198,7 @@ Chorus MCP はエージェントキーの権限に応じてサーバー側のデ
 - **Codex** — 環境変数を通じて自動です。`chorus agents add` は、キーを設定ファイルに埋め込まずに Codex を設定します。`CHORUS_URL` / `CHORUS_API_KEY` / `CHORUS_AGENT_PROFILE` を `~/.codex/.env`（Codex が起動時に読み込む）に書き込み、`config.toml` に `bearer_token_env_var = "CHORUS_API_KEY"` を設定するため、Codex はファイルからではなく環境変数からキーを読みます。デーモンは起動ごとに各エージェント自身のキーをエクスポートしますが、Codex の `CODEX_HOME/.env` はエクスポートされた値を**上書き**します。Codex のデーモンエージェントにはそれぞれ専用の `CODEX_HOME` を用意してください（エージェントの `env` で設定）。そうしないと、ホームを共有するエージェントはすべて、その `.env` に保存された ID で起動されます。
 - **TRAE CLI**（Chorus 0.22.2 以降）— Codex と同じく環境変数を通じて渡します。`chorus agents add --agents trae` は、キーを含まない `[mcp_servers.chorus]`（`bearer_token_env_var = "CHORUS_API_KEY"`）を `$TRAE_HOME/traecli.toml` に、認証情報を `$TRAE_HOME/.env`（既定は `~/.trae`）に書き込みます。traecli は起動時にこの `.env` を読み込み、その値はデーモンがエクスポートする `CHORUS_*` を**上書き**します。TRAE のデーモンエージェントにはそれぞれ専用の `TRAE_HOME` を用意してください（エージェントの `env` で設定）。そうしないと、ホームを共有するエージェントはすべて、その `.env` に保存された ID で起動されます。[TRAE CLI](/ja/reference/agents/trae/)を参照してください。
 - **Pi** — 環境変数を通じて自動です。デーモンは起動ごとに各エージェント自身の `CHORUS_URL` / `CHORUS_API_KEY` / `CHORUS_AGENT_PROFILE` を、起動された Pi セッションにエクスポートし、`chorus-pi` 拡張がそれらを読み取るため、各 Pi エージェントは自分のキーで認証します。
+- **Antigravity CLI（`agy`）** — OS ユーザーごとに 1 つのグローバルな身元です。agy は MCP のキーを環境変数から読めないため、`chorus agents add --agents agy` がキーを 1 つグローバルに登録し、起動されたすべての agy プロセスがそれを使って Chorus ツールを呼び出します。agy のデーモンエージェントは OS ユーザーごとに 1 つまでにしてください。[Antigravity CLI](/ja/reference/agents/agy/) を参照してください。
 
 ## Linux サービスをインストールする
 
